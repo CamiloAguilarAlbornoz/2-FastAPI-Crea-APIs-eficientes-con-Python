@@ -8,6 +8,8 @@ interface Options {
     tags?: string[]
 }
 
+const url_backend = import.meta.env.VITE_API_URL
+
 export const getPostsAction = async ({page, search}: Options): Promise<PostResponse> => {
 
     const { data } = await postApi.get<PostResponse>('/posts', {
@@ -17,8 +19,11 @@ export const getPostsAction = async ({page, search}: Options): Promise<PostRespo
             search
         }
     })
-
-    return data
+    const posts: Post[] = data.items
+    posts.map(post => {
+        post.image_url = post.image_url ? `${url_backend}${post.image_url}` : undefined
+    })
+    return {...data, items: posts}
 }
 
 export const getPostByTagsAction = async ({tags} : Options): Promise<Post[]> => {
@@ -31,5 +36,9 @@ export const getPostByTagsAction = async ({tags} : Options): Promise<Post[]> => 
             indexes: null
         }
     })
-    return data
+    const posts: Post[] = data
+    posts.map(post => {
+        post.image_url = post.image_url ? `${url_backend}${post.image_url}` : undefined
+    })
+    return posts
 }

@@ -1,5 +1,5 @@
-import { useState, useRef, type KeyboardEvent } from "react";
-import { useForm, useWatch } from 'react-hook-form'
+import { type DragEvent, type KeyboardEvent, type RefObject, type ChangeEvent } from "react";
+import { type FieldErrors, type UseFormHandleSubmit, type UseFormRegister } from 'react-hook-form'
 
 import {
   Save,
@@ -8,72 +8,56 @@ import {
 import type { Post } from "../../interfaces/post.interface";
 import { CustomTitlePost } from "./CustomTitlePost";
 import { CustomContentPost } from "./CustomContentPost";
-import { CustomAuthorsPost } from "./CustomAuthorsPost";
 import { CustomTagsPost } from "./CustomTagsPost";
 import type { Tag } from "../../interfaces/tag.interface";
+import { CustomDragAndDrop } from "./CustomDragAndDrop";
 
 interface CreatePostPageProps {
-    post?: Post,
-    isPending: boolean,
-
-    onCancel?: () => void;
+    errors: FieldErrors<Post>
+    post: Post | undefined
     onSubmit: (postLike: Partial<Post>) => Promise<void>
+    isPending: boolean
+    tagInputRef: RefObject<HTMLInputElement | null>
+    tagsWatched: Tag[]
+    attachments: File | null
+    isDragging: boolean
+    fileInputRef: RefObject<HTMLInputElement | null>
+    handleSubmit: UseFormHandleSubmit<Post, Post>
+    register: UseFormRegister<Post>
+    handleTagKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
+    removeTag: (tag: string) => void
+    handleDrop: (e: DragEvent<HTMLDivElement>) => void
+    handleDragOver: (e: DragEvent<HTMLDivElement>) => void
+    handleDragLeave: (e: DragEvent<HTMLDivElement>) => void
+    handleFileSelect: (e: ChangeEvent<HTMLInputElement, Element>) => null | undefined
+    formatFileSize: (bytes: number) => string
+    removeAttachment: () => void
+    handleCancel: () => void
 }
 
-export const CreateUpdatePostForm = ({ onCancel, onSubmit, post, isPending }: CreatePostPageProps) => {
-
-    const [tags, setTags] = useState<string[]>([]);
-    const [tagInput, setTagInput] = useState("");
-
-    const tagInputRef = useRef<HTMLInputElement>(null);
-
-    const{
-        handleSubmit,
-        register,
-        formState: {errors},
-        getValues, // Permite obtener los valores del formulario
-        setValue, // Permite asignar valores al formulario
-        control
-    } = useForm({
-        defaultValues: post
-    })
-
-    const tagsWatched = useWatch({
-        control,
-        name: 'tags'
-    }) ?? [] // PERMITE ACTUALIZAR UN LISTADO APENAS TENGA UN CAMBIO
-
-    const addTag = () => {
-        if (tagInputRef.current === undefined || tagInputRef.current === null) return;
-        const newTagName = tagInputRef.current.value || ''
-        const newTag: Tag = {name_tag: newTagName.trim()}
-        if ((newTag.name_tag.trim() && !tagsWatched.some(tag => tag.name_tag === newTagName))) {
-            const tagSet = new Set(getValues('tags'))
-            tagSet.add(newTag)
-            setValue('tags', Array.from(tagSet))
-        }
-        tagInputRef.current.value = ''
-    }
-
-    const removeTag = (tag: string) => {
-        setTags((prev) => prev.filter((t) => t !== tag));
-    };
-
-    const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            addTag();
-        }
-        else if (e.key === "Backspace" && tagInput === "" && tags.length > 0) {
-            removeTag(tags[tags.length - 1]);
-        }
-    };
-
-    const handleCancel = () => {
-        setTags([]);
-        setTagInput("");
-        onCancel?.();
-    };
+// export const CreateUpdatePostForm = ({ onCancel, onSubmit, post, isPending }: CreatePostPageProps) => {
+export const CreateUpdatePostForm = ({
+    errors,
+    post,
+    onSubmit,
+    isPending,
+    tagInputRef,
+    tagsWatched,
+    attachments,
+    isDragging,
+    fileInputRef,
+    handleSubmit,
+    register,
+    handleTagKeyDown,
+    removeTag,
+    handleDrop,
+    handleDragOver,
+    handleDragLeave,
+    handleFileSelect,
+    formatFileSize,
+    removeAttachment,
+    handleCancel,
+}: CreatePostPageProps) => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -95,9 +79,19 @@ export const CreateUpdatePostForm = ({ onCancel, onSubmit, post, isPending }: Cr
                     tagInputRef = {tagInputRef}
                     tags = {tagsWatched || post?.tags || []}
                     removeTag = {removeTag}/>
-
-                    {/* Authors */}
-                    <CustomAuthorsPost key = {post?.id_post} register = {register} />
+    
+                    {/* Attachments drag & drop */}
+                    <CustomDragAndDrop
+                        attachments={attachments}
+                        fileInputRef={fileInputRef}
+                        formatFileSize={formatFileSize}
+                        handleDragLeave={handleDragLeave}
+                        handleDragOver={handleDragOver}
+                        handleDrop={handleDrop}
+                        handleFileSelect={handleFileSelect}
+                        isDragging={isDragging}
+                        removeAttachment={removeAttachment}
+                    />
                 </div>
 
                 {/* Buttons */}

@@ -5,8 +5,11 @@ import { PostPage } from "./posts/pages/post/PostPage";
 import { DeletePost } from "./posts/pages/message/DeletePost";
 import { TagsPage } from "./posts/pages/tags/TagsPage";
 import { CreatePost } from "./posts/pages/new_post/CreatePost";
+import { LoginPage } from "./auth/login/LoginPage";
+import { AuthenticatedRoutes, NotAuthenticatedRoutes } from "./components/routes/ProtectedRoutes";
 
 const PostLayout = lazy(() => import('./posts/layouts/PostLayout'))
+const AutnLayout = lazy(() => import('./auth/layout/AutnLayout'))
 
 export const appRouter = createBrowserRouter([
     {
@@ -23,7 +26,9 @@ export const appRouter = createBrowserRouter([
             },
             {
                 path: 'post/delete/:id_post',
-                element: <DeletePost />
+                element: <AuthenticatedRoutes>
+                    <DeletePost />
+                </AuthenticatedRoutes>
             },
             {
                 path: 'navigate-by-tags',
@@ -31,12 +36,28 @@ export const appRouter = createBrowserRouter([
             },
             {
                 path: 'new',
-                element: <CreatePost />
+                element: <AuthenticatedRoutes>
+                    <CreatePost />
+                </AuthenticatedRoutes>
             },
             {
                 path: ':id_post/edit',
-                element: <CreatePost />
+                element: <AuthenticatedRoutes>
+                    <CreatePost />
+                </AuthenticatedRoutes>
             }
+        ]
+    },
+    {
+        path: '/autn',
+        element: <AutnLayout />,
+        children: [
+            {
+                path: 'login',
+                element: <NotAuthenticatedRoutes>
+                    <LoginPage />
+                </NotAuthenticatedRoutes>
+            },
         ]
     },
     {

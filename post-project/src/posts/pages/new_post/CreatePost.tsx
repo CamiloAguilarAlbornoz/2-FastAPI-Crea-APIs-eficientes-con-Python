@@ -1,19 +1,40 @@
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate} from "react-router";
 import { CustomHeaderCreatePost } from "../../components/CustomHeaderCreatePost";
-import { usePost } from "../../hooks/usePost";
 import { CreateUpdatePostForm } from "../../components/CreateUpdatePostForm";
 import type { Post } from "../../../interfaces/post.interface";
 import { toast, Toaster } from "sonner";
 import { CustomFooter } from "../../../components/custom/CustomFooter";
 import { CustomHeader } from "../../../components/custom/CustomHeader";
+import { useCreateUpdatePostForm } from "../../hooks/useCreateUpdatePostForm";
 
 export const CreatePost = () => {
   
-  const{id_post} = useParams()
-  const{createUpdateQuery, getQuery} = usePost()
+  const{
+    id_post,
+    createUpdateQuery,
+    post,
+    isError,
+    isPending,
+    errors,
+    tagInputRef,
+    tagsWatched,
+    attachments,
+    isDragging,
+    fileInputRef,
+    handleSubmit: handleSubmitForm,
+    register,
+    handleTagKeyDown,
+    removeTag,
+    handleDrop,
+    handleDragOver,
+    handleDragLeave,
+    handleFileSelect,
+    formatFileSize,
+    removeAttachment,
+    handleCancel
+  } = useCreateUpdatePostForm()
+
   const navigate = useNavigate()
-  const{isError, isPending} = createUpdateQuery
-  const{data: post} = getQuery
 
   const handleSubmit = async (postLike: Partial<Post>) => {
     await createUpdateQuery.mutateAsync(postLike, {
@@ -39,7 +60,28 @@ export const CreatePost = () => {
       <div className="min-h-screen bg-slate-50">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
           <CustomHeaderCreatePost id_post={id_post} />
-          <CreateUpdatePostForm post = {post} onSubmit = {handleSubmit} isPending = {isPending}/>
+          <CreateUpdatePostForm
+            errors = {errors}
+            post = {post}
+            onSubmit = {handleSubmit}
+            isPending = {isPending}
+            tagInputRef = {tagInputRef}
+            tagsWatched = {tagsWatched}
+            attachments = {attachments}
+            isDragging = {isDragging}
+            fileInputRef = {fileInputRef}
+            handleSubmit = {handleSubmitForm}
+            register = {register}
+            handleTagKeyDown = {handleTagKeyDown}
+            removeTag = {removeTag}
+            handleDrop = {handleDrop}
+            handleDragOver = {handleDragOver}
+            handleDragLeave = {handleDragLeave}
+            handleFileSelect = {handleFileSelect}
+            formatFileSize = {formatFileSize}
+            removeAttachment = {removeAttachment}
+            handleCancel = {handleCancel}
+          />
         </div>
       </div>
       <CustomFooter />

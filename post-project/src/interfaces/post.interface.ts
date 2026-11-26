@@ -6,5 +6,7 @@ export interface Post {
     content: string;
     tags:    Tag[];
     author:  Author;
+    image_url?: string;
+    file?: File;
     id_post: string;
 }

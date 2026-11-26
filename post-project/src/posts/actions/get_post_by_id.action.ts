@@ -6,6 +6,8 @@ interface Props {
     includes_content?: string | undefined;
 }
 
+const url_backend = import.meta.env.VITE_API_URL
+
 export const get_post_by_id = async ({id_post, includes_content}: Props): Promise<Post> => {
     
     if(!id_post) throw new Error('ID is required');
@@ -18,5 +20,6 @@ export const get_post_by_id = async ({id_post, includes_content}: Props): Promis
             includes_content: with_content
         }
     })
-    return {...data}
+    const image_url = data.image_url ? `${url_backend}${data.image_url}` : undefined
+    return {...data, image_url}
 }

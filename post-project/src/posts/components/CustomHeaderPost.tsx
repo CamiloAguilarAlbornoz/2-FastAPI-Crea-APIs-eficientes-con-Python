@@ -22,7 +22,7 @@ export const CustomHeaderPost = ({title, tags}: Props) => {
                             key={tag.name_tag}
                             className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-100"
                             >
-                            <TagPeg className="h-3.5 w-3.5" />
+                                <TagPeg className="h-3.5 w-3.5" />
                                 {tag.name_tag}
                             </span>
                         ))
