@@ -21,6 +21,7 @@ export const CreatePost = () => {
     attachments,
     isDragging,
     fileInputRef,
+    existingImageUrl,
     handleSubmit: handleSubmitForm,
     register,
     handleTagKeyDown,
@@ -31,7 +32,8 @@ export const CreatePost = () => {
     handleFileSelect,
     formatFileSize,
     removeAttachment,
-    handleCancel
+    handleCancel,
+    removeExistingImage
   } = useCreateUpdatePostForm()
 
   const navigate = useNavigate()
@@ -81,6 +83,8 @@ export const CreatePost = () => {
             formatFileSize = {formatFileSize}
             removeAttachment = {removeAttachment}
             handleCancel = {handleCancel}
+            existingImageUrl={existingImageUrl}
+            removeExistingImage={removeExistingImage}
           />
         </div>
       </div>

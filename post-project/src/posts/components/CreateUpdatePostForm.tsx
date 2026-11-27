@@ -15,13 +15,14 @@ import { CustomDragAndDrop } from "./CustomDragAndDrop";
 interface CreatePostPageProps {
     errors: FieldErrors<Post>
     post: Post | undefined
-    onSubmit: (postLike: Partial<Post>) => Promise<void>
     isPending: boolean
     tagInputRef: RefObject<HTMLInputElement | null>
     tagsWatched: Tag[]
     attachments: File | null
     isDragging: boolean
     fileInputRef: RefObject<HTMLInputElement | null>
+    existingImageUrl?: string | null
+    onSubmit: (postLike: Partial<Post>) => Promise<void>
     handleSubmit: UseFormHandleSubmit<Post, Post>
     register: UseFormRegister<Post>
     handleTagKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
@@ -33,19 +34,21 @@ interface CreatePostPageProps {
     formatFileSize: (bytes: number) => string
     removeAttachment: () => void
     handleCancel: () => void
+    removeExistingImage: () => void
 }
 
 // export const CreateUpdatePostForm = ({ onCancel, onSubmit, post, isPending }: CreatePostPageProps) => {
 export const CreateUpdatePostForm = ({
     errors,
     post,
-    onSubmit,
     isPending,
     tagInputRef,
     tagsWatched,
     attachments,
     isDragging,
     fileInputRef,
+    existingImageUrl,
+    onSubmit,
     handleSubmit,
     register,
     handleTagKeyDown,
@@ -57,6 +60,7 @@ export const CreateUpdatePostForm = ({
     formatFileSize,
     removeAttachment,
     handleCancel,
+    removeExistingImage
 }: CreatePostPageProps) => {
 
     return (
@@ -91,6 +95,8 @@ export const CreateUpdatePostForm = ({
                         handleFileSelect={handleFileSelect}
                         isDragging={isDragging}
                         removeAttachment={removeAttachment}
+                        removeExistingImage={removeExistingImage}
+                        existingImageUrl={existingImageUrl}
                     />
                 </div>
 

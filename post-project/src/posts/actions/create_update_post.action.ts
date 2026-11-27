@@ -16,6 +16,8 @@ export const create_update_post = async (postLike: Partial<Post>): Promise<Post>
 
     if (postLike.file) {
         formData.append('image', postLike.file);
+    } else {
+        formData.append('remove_image', 'true')
     }
 
     await sleep(1500)

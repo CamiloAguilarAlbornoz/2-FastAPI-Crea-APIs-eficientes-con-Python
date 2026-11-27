@@ -8,5 +8,6 @@ export interface Post {
     author:  Author;
     image_url?: string;
     file?: File;
+    remove_image?: boolean;
     id_post: string;
 }

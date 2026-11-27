@@ -21,5 +21,6 @@ export const get_post_by_id = async ({id_post, includes_content}: Props): Promis
         }
     })
     const image_url = data.image_url ? `${url_backend}${data.image_url}` : undefined
+    // const file = File()
     return {...data, image_url}
 }

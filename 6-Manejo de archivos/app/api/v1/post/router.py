@@ -1,7 +1,7 @@
 from math import ceil
 from typing import List, Literal, Optional, Union, Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, Path, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Query, UploadFile, status
 
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -135,7 +135,9 @@ def create_post(
 )
 def update_post(
     post_id: int,
-    data: PostUpdate,
+    data: Annotated[PostUpdate, Depends(PostUpdate.as_form)],
+    image: Optional[UploadFile] = File(None), # Recibe la imagen
+    remove_image: bool = Form(False),
     db: Session = Depends(get_db),
     user = Depends(get_current_user) # Se encarga de proteger esta ruta para que solo funcione para un usuario autenticado    
 ):
@@ -143,9 +145,16 @@ def update_post(
     post = repository.get(post_id)
     if not post:
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = 'Post no encontrado')
+    saved = None
+    image_url = None
     try:
+        if image is not None:
+            saved = save_file(image)
+            image_url = saved['url']
+        elif remove_image:
+            image_url = None        
         updates = data.model_dump(exclude_unset = True) # Se excluyen los campos que no se envíen
-        post = repository.update_post(post, updates)
+        post = repository.update_post(post, updates, image_url)
         db.commit()
         db.refresh(post)
         return post

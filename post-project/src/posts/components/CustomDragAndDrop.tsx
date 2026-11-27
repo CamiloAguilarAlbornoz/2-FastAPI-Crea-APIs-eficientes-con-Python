@@ -1,11 +1,12 @@
 import { Paperclip, Upload, X } from "lucide-react"
-import { type DragEvent, type ChangeEvent } from 'react'
+import { type DragEvent, type ChangeEvent, useMemo, useEffect } from 'react'
 
 interface Props {
     // Properties
     attachments: File | null
     isDragging: boolean
     fileInputRef: React.RefObject<HTMLInputElement | null>
+    existingImageUrl?: string | null
 
     // Methods
     handleDrop : (e: DragEvent<HTMLDivElement>) => void
@@ -14,12 +15,27 @@ interface Props {
     handleFileSelect: (e: ChangeEvent<HTMLInputElement>) => void
     formatFileSize: (bytes: number) => string
     removeAttachment: () => void
+    removeExistingImage: () => void
 }
 
 export const CustomDragAndDrop = ({
-    attachments, isDragging, fileInputRef,
-    handleDrop, handleDragOver, handleDragLeave, handleFileSelect, formatFileSize, removeAttachment
+    attachments, isDragging, fileInputRef, existingImageUrl,
+    handleDrop, handleDragOver, handleDragLeave, handleFileSelect, formatFileSize, removeAttachment, removeExistingImage
 }: Props) => {
+
+    const newPreviewUrl = useMemo(
+        () => (attachments ? URL.createObjectURL(attachments) : null),
+        [attachments]
+    )
+
+    useEffect(() => {
+        return () => {
+            if (newPreviewUrl) URL.revokeObjectURL(newPreviewUrl)
+        }
+    }, [newPreviewUrl])
+
+    const showExisting = !!existingImageUrl && !attachments
+    const existingName = existingImageUrl?.split("/").pop()?.split("?")[0]
 
     return (
         <>
@@ -64,6 +80,26 @@ export const CustomDragAndDrop = ({
                         o haz clic para seleccionarlos desde tu equipo
                     </p>
                 </div>
+                    {showExisting && (
+                        <div className="mt-2 flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                            <img
+                                src={existingImageUrl!}
+                                alt="Imagen actual del post"
+                                className="h-12 w-12 shrink-0 rounded object-cover"
+                            />
+                            <span className="min-w-0 flex-1 truncate text-xs text-slate-700">
+                                {existingName}
+                                <span className="ml-2 text-slate-400">Imagen actual</span>
+                            </span>
+                            <button
+                                type="button"
+                                onClick={removeExistingImage}
+                                className="shrink-0 text-slate-400 transition-colors hover:text-red-600"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+                    )}
                     {attachments && (
                         <div className="mt-2 space-y-1.5">
                             <div

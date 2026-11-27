@@ -95,9 +95,10 @@ class PostRepository:
         return post
     
     # Actualiza un post
-    def update_post(self, post: PostORM, updates: dict) -> PostORM:
+    def update_post(self, post: PostORM, updates: dict, image_url: str) -> PostORM:
         for key, value in updates.items():
             post.__setattr__(key, value)
+        post.__setattr__('image_url', image_url)
         self.db.add(post)
         return post
     

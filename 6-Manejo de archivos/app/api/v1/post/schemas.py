@@ -94,3 +94,11 @@ class PostUpdate(BaseModel):
     
     title: Optional[str] = Field(None, min_length=3, max_length=100)
     content: Optional[str] = None # Indica que el content es opcional, se usa None para que en caso de una actualización se conserve lo que ya se tenía
+    
+    @classmethod
+    def as_form( # Estructura la carga tanto del Post como sus atributos como un unico formulario
+        cls,
+        title: Annotated[str, Form(min_length = 3)],
+        content: Annotated[str, Form(min_length = 10)]
+    ):
+        return cls(title = title, content = content)
